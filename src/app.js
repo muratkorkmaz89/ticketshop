@@ -22,7 +22,9 @@ function currentUser(req) {
 }
 
 function requireLogin(req, res, next) {
-  if (!currentUser(req)) return res.redirect('/login');
+  if (!currentUser(req)) {
+    return res.redirect('/login?next=' + encodeURIComponent(req.originalUrl));
+  }
   next();
 }
 
@@ -35,19 +37,19 @@ app.get('/', (req, res) => {
 });
 
 app.get('/login', (req, res) => {
-  res.send(views.login(currentUser(req)));
+  res.send(views.login(currentUser(req), undefined, req.query.next));
 });
 
 app.post('/login', (req, res) => {
   const { name, password } = req.body;
   const user = users.find((u) => u.name === name && u.password === password);
   if (!user) {
-    return res.status(401).send(views.login(undefined, 'Name oder Passwort falsch.'));
+    return res.status(401).send(views.login(undefined, 'Name oder Passwort falsch.', req.query.next));
   }
   const id = crypto.randomBytes(16).toString('hex');
   sessions.set(id, user);
   res.setHeader('Set-Cookie', `sid=${id}; HttpOnly; Path=/; SameSite=Lax`);
-  res.redirect('/konto');
+  res.redirect(req.query.next || '/konto');
 });
 
 app.post('/logout', (req, res) => {
