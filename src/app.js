@@ -28,6 +28,15 @@ function requireLogin(req, res, next) {
   next();
 }
 
+function safeNext(next) {
+  if (typeof next !== 'string') return '/konto';
+  if (!next.startsWith('/')) return '/konto';
+  if (next.startsWith('//')) return '/konto';
+  if (next.includes('\\')) return '/konto';
+  if (next.includes('\r') || next.includes('\n')) return '/konto';
+  return next;
+}
+
 const app = express();
 app.use(express.urlencoded({ extended: false }));
 app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 300 }));
@@ -49,7 +58,7 @@ app.post('/login', (req, res) => {
   const id = crypto.randomBytes(16).toString('hex');
   sessions.set(id, user);
   res.setHeader('Set-Cookie', `sid=${id}; HttpOnly; Path=/; SameSite=Lax`);
-  res.redirect(req.query.next || '/konto');
+  res.redirect(safeNext(req.query.next));
 });
 
 app.post('/logout', (req, res) => {
