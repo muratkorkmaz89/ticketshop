@@ -1,0 +1,34 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const request = require('supertest');
+const app = require('../src/app');
+
+test('Login mit richtigen Daten führt zum Konto', async () => {
+  const res = await request(app)
+    .post('/login')
+    .type('form')
+    .send({ name: 'bigmo', password: 'konzert123' });
+  assert.strictEqual(res.status, 302);
+  assert.strictEqual(res.headers.location, '/konto');
+  assert.match(res.headers['set-cookie'][0], /^sid=/);
+});
+
+test('Falsches Passwort gibt 401', async () => {
+  const res = await request(app)
+    .post('/login')
+    .type('form')
+    .send({ name: 'bigmo', password: 'falsch' });
+  assert.strictEqual(res.status, 401);
+});
+
+test('Konto ohne Login leitet zur Anmeldung', async () => {
+  const res = await request(app).get('/konto');
+  assert.strictEqual(res.status, 302);
+  assert.strictEqual(res.headers.location, '/login');
+});
+
+test('Startseite zeigt Konzerte', async () => {
+  const res = await request(app).get('/');
+  assert.strictEqual(res.status, 200);
+  assert.match(res.text, /Jazz im Keller/);
+});
