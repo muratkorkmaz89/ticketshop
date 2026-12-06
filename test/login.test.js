@@ -32,3 +32,15 @@ test('Startseite zeigt Konzerte', async () => {
   assert.strictEqual(res.status, 200);
   assert.match(res.text, /Jazz im Keller/);
 });
+
+test('Konto begrüßt den angemeldeten Nutzer', async () => {
+  const login = await request(app)
+    .post('/login')
+    .type('form')
+    .send({ name: 'bigmo', password: 'konzert123' });
+  const res = await request(app)
+    .get('/konto')
+    .set('Cookie', login.headers['set-cookie'][0].split(';')[0]);
+  assert.strictEqual(res.status, 200);
+  assert.match(res.text, /Hallo Big Mo/);
+});
