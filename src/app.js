@@ -1,4 +1,5 @@
 const express = require('express');
+const rateLimit = require('express-rate-limit');
 const crypto = require('crypto');
 const views = require('./views');
 
@@ -27,6 +28,7 @@ function requireLogin(req, res, next) {
 
 const app = express();
 app.use(express.urlencoded({ extended: false }));
+app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 300 }));
 
 app.get('/', (req, res) => {
   res.send(views.startseite(concerts, currentUser(req)));

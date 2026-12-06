@@ -23,7 +23,7 @@ function layout(title, body, user) {
 </nav>
 <main class="container py-4 flex-grow-1">${body}</main>
 <footer class="container py-3 border-top border-secondary text-secondary small">
-Ticketshop, ein kleines Übungsprojekt
+© 2026 Ticketshop
 </footer>
 </body>
 </html>`;
