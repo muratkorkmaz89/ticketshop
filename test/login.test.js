@@ -24,7 +24,22 @@ test('Falsches Passwort gibt 401', async () => {
 test('Konto ohne Login leitet zur Anmeldung', async () => {
   const res = await request(app).get('/konto');
   assert.strictEqual(res.status, 302);
-  assert.strictEqual(res.headers.location, '/login');
+  assert.strictEqual(res.headers.location, '/login?next=%2Fkonto');
+});
+
+test('Login mit next führt zurück zum Ticket', async () => {
+  const res = await request(app)
+    .post('/login?next=/tickets/42')
+    .type('form')
+    .send({ name: 'bigmo', password: 'konzert123' });
+  assert.strictEqual(res.status, 302);
+  assert.strictEqual(res.headers.location, '/tickets/42');
+});
+
+test('Ticket ohne Login merkt sich die Adresse', async () => {
+  const res = await request(app).get('/tickets/42');
+  assert.strictEqual(res.status, 302);
+  assert.strictEqual(res.headers.location, '/login?next=%2Ftickets%2F42');
 });
 
 test('Startseite zeigt Konzerte', async () => {

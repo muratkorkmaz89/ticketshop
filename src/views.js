@@ -42,13 +42,14 @@ function startseite(concerts, user) {
   return layout('Konzerte', body, user);
 }
 
-function login(user, fehler) {
+function login(user, fehler, next) {
+  const ziel = next ? '/login?next=' + encodeURIComponent(next) : '/login';
   const meldung = fehler ? `<div class="alert alert-danger">${fehler}</div>` : '';
   return layout('Anmelden', `<div class="row justify-content-center">
 <div class="col-12 col-sm-8 col-md-6 col-lg-4">
 <div class="card shadow"><div class="card-body">
 <h1 class="h4 mb-3">Anmelden</h1>${meldung}
-<form method="post" action="/login">
+<form method="post" action="${ziel}">
 <div class="mb-3"><label class="form-label" for="name">Name</label>
 <input class="form-control" id="name" name="name" required></div>
 <div class="mb-3"><label class="form-label" for="password">Passwort</label>
